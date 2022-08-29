@@ -2,9 +2,9 @@
  바로 Redux의 비동기 처리를 위함이다!
 
 ## 세개가 삼박자로 조금 복잡하게 돌아간다!
-reducer => store 안에 있는 state를 바꾸는 방법, 현재의 state + action -> new state
-dispatch => state 업데이트를 위한 요구
-action => 요구의 내용
+- reducer => store 안에 있는 state를 바꾸는 방법, 현재의 state + action -> new state
+- dispatch => state 업데이트를 위한 요구
+- action => 요구의 내용
 
 ```javascript
 import {createStore} from 'redux';
@@ -108,6 +108,59 @@ export default function* rootSaga() {
 ```
 
 ## saga effect
+루트 사가를 만든 후 그 곳에 만들고 싶은 비동기 action을 만들어 준다.
+- all : 배열 안에 있는 것들을 동시에 실행 시켜준다.
+- fork : 함수를 실행한다. 
+- put: dispatch 
+- takeLatest: 마지막 같은 액션이 연달아 진행 된다면 앞선 응답에 대해서는 취소한다. 요청은 2번 응답은 1번
+- throttle: 요청도 제한을 두어서 한번만 진행 되도록 한다.
 
 
+```javascript
+import { all, fork, take, call, put } from "redux-saga/effects";
+import axios from "axios";
 
+function logInAPI() {
+  return axios.post("/api/login");
+}
+
+// 서버에게 요청하는 함수인 login 함수 실
+function* logIn() {
+  try {
+    const result = yield call(logInAPI);
+    yield put({
+      type: "LOG_IN_SUCEESS",
+      data: result.data,
+    });
+  } catch (err) {
+    yield put({
+      type: "LOG_IN_FAILURE",
+      data: err.response.data,
+    });
+  }
+}
+
+//"LOG_IN"이라는 액션이 실행될 때까지 기다리겠다. 이후 로그인 제너레이처 함수를 실행를 실행 시키겠다.
+// 이벤트 리슨어 처럼 실행된다.
+function* watchLogin() {
+  yield take("LOG_IN_REQUEST", login);
+}
+
+
+// rootsaga
+// watchLogin fork 실행 watchLogout fork 실행
+// event listener 등록
+export default function* rootSaga() {
+  yield all([fork(watchLogin), fork(watchLogout), fork(watchAddpost)]);
+}
+
+```
+
+call과 fork의 차이
+- fork: 비동기
+- call: 동기  
+## saga effect를 사용하는 이유
+ 단순 프로그램을 동작하기 위함이 아니다.
+동작이 제대로 돌아가고 있는지 보장을 받는게 중요하다.
+때문에 effect를 사용해서 테스트를 사용하면 프로그램 동작을 확인하기가 쉽다.
+ 
