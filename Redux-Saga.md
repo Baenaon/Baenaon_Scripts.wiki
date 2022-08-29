@@ -75,3 +75,39 @@ export const loginRequestAction = (data) => {
 하지만, 그때 비동기 통신을 걸어두면 서버에 요청이 수백개 날아간다.
 이때 DDOS 공격이 생길 수 있다. 
 프론트 실력과 연관될 수 있다.
+
+## 공포의 saga 문법
+어려운 이유는 제너레이터를 사용하기 때문이다.
+
+```javascript
+const gen = function* () {
+   console.log(1);
+   yield;
+   console.log(2);
+   yield;
+   console.log(3);
+   yield;
+}
+const generate = gen();
+generate.next()
+//1
+
+generate.next()
+//2
+
+generate.next()
+//3
+```
+제너레이터는 yield를 기준으로 중단점이 있는 함수이다.
+
+
+```javascript
+export default function* rootSaga() {
+
+}
+```
+
+## saga effect
+
+
+
