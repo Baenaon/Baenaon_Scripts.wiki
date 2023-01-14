@@ -1,5 +1,4 @@
-**Wiki**
-* [Home](https://github.com/Baenaon/Baenaon.wiki.git)
+## 배나온 프론트 필요 기술 설명
 
 **Redux Saga**
 * [Redux Saga](https://github.com/Baenaon/Baenaon_Scripts/wiki/axios)
